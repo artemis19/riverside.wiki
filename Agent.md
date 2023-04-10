@@ -47,11 +47,11 @@ if strings.HasPrefix(interfaceName, "veth") || strings.HasPrefix(interfaceName, 
 
 There are some dependencies that will be required to compile the agent natively on your host.
 
-#### Dependencies
+#### Host Dependencies
 
 ```sh
 sudo apt update
-sudo apt install build-essential libpcap-dev
+sudo apt install build-essential libpcap-dev curl
 ```
 
 Install the following two `go` packages and export your `GOPATH`:
@@ -70,9 +70,11 @@ export PATH="$PATH:$(go env GOPATH)/bin"
 
 #### DPI Dependencies
 
-I use the [go-dpi library](https://github.com/mushorg/go-dpi/wiki/Installation-guide) for this project on top of [gopacket](https://github.com/google/gopacket). Because of this, there are some extra dependencies if you wish to compile this on your own versus using the pre-compiled binaries provided. Currently, DPI is only supported for Linux agents.
+I use the [go-dpi library](https://github.com/mushorg/go-dpi/wiki/Installation-guide) for this project on top of [gopacket](https://github.com/google/gopacket). Currently, DPI is only supported for Linux agents. **These dependencies will need to be run as root and will still need to be downloaded even if using the pre-compiled binaries.**
 
 ```sh
+sudo bash
+
 curl -1sLf 'https://dl.cloudsmith.io/public/wand/libwandio/cfg/setup/bash.deb.sh' | bash
 curl -1sLf 'https://dl.cloudsmith.io/public/wand/libwandder/cfg/setup/bash.deb.sh' | bash
 curl -1sLf 'https://dl.cloudsmith.io/public/wand/libtrace/cfg/setup/bash.deb.sh' | bash
@@ -99,7 +101,48 @@ make
 make install
 ```
 
-When building, you will need to include the specific header file for the `liblinear` dependency:
+**UPDATE: A NEW VERSION OF THE LIBTRACE LIBRARY REQUIRES THE FOLLOWING CHANGE FOR THE LIBPROTOIDENT DEPENDENCY.**
+
+1. Use ldd ./agent to see what libraries it is missing. It should list ==> not found  for .so shared object files that it is still looking for.
+2. Use the locate command to find the file on the filesystem. As an example, if you see:
+
+```sh
+libtrace.so.4 ==> not found
+```
+
+Then search for just the "root" of that file like so:
+
+```
+locate libtrace.so
+```
+
+If you don't have the locate command, you can install it like so:
+
+```
+sudo apt install mlocate
+```
+
+And then update the local cache with:
+
+```
+sudo updatedb
+```
+
+Then you can run locate with any filename across your filesystem.
+
+If you find one like libtrace.so.7, copy it in the the directory that it is looking for other libraries, with the filename that it should expect. As an example:
+
+```
+sudo cp /usr/lib/x86_64-linux-gnu/libtrace.so.7 /lib/x86_64-linux-gnu/libtrace.so.4
+```
+
+When ldd ./agent  is able to see all the locations of the shared libraries, ./agent should run. Don't forget you need to use -d to see any error messages, if it seems to stop running. You will need sudo permissions to listen.
+
+```
+sudo ./agent listen -s 127.0.0.1:1533
+```
+
+When building from source, you will also need to include the specific header file for the `liblinear` dependency:
 
 ```go
 CGO_CFLAGS="-I/usr/include/liblinear" go build
@@ -116,10 +159,14 @@ go build
 Use the below syntax to run the agent and listen on a Linux host's network interfaces, where `-s` specifies the server IP and port.
 
 ```sh
-./agent listen -s localhost:1533
+sudo ./agent listen -s localhost:1533
 ```
 
-You will need root privileges to run the agent as it needs permission to capture traffic on the host interfaces.
+You will need root privileges to run the agent as it needs permission to capture traffic on the host interfaces. To see any possible error messages, run the agent with debug mode:
+
+```sh
+sudo ./agent listen -s localhost:1533 -d
+```
 
 ### Windows
 

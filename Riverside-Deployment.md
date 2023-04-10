@@ -1,10 +1,12 @@
-## Riverside Deployment
+## Local Deployment
 
 To run the frontend locally, you will just need to run a local web server, like the below, in the `frontend` folder:
 
 ```python
 python3 -m http.server 9000
 ```
+
+## Production Deployment
 
 If you wish to host this live on a publicly-accessible web server, please follow the below instructions. This was done using a Let's Encrypt certificate on a Digital Ocean droplet. _Some changes may be needed if using a different CA or deployment method._
 

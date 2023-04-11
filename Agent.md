@@ -1,6 +1,6 @@
 ## Agent
 
-Riverside uses Golang agents deployed on internal network hosts to collect traffic. All agent logging will be saved in an `agent.log` file in the `riverside/agent` folder. __The only dependencies needed for the agent are located in the "DPI Dependencies" section, and this only applies for Linux agents.__
+Riverside uses Golang agents deployed on internal network hosts to collect traffic. All agent logging will be saved in an `agent.log` file in the `riverside/agent` folder. __The only dependencies needed for the agent if using the pre-compiled binaries are located in the "DPI Dependencies" section, and this only applies for Linux agents.__
 
 ### Configuration
 

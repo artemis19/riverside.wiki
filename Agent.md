@@ -103,8 +103,8 @@ make install
 
 **UPDATE: A NEW VERSION OF THE LIBTRACE LIBRARY REQUIRES THE FOLLOWING CHANGE FOR THE LIBPROTOIDENT DEPENDENCY.**
 
-1. Use ldd ./agent to see what libraries it is missing. It should list ==> not found  for .so shared object files that it is still looking for.
-2. Use the locate command to find the file on the filesystem. As an example, if you see:
+1. Use `ldd ./agent` to see what libraries it is missing. It should list `==> not found`  for .so shared object files that it is still looking for.
+2. Use the `locate` command to find the file on the filesystem. As an example, if you see:
 
 ```sh
 libtrace.so.4 ==> not found
@@ -116,7 +116,7 @@ Then search for just the "root" of that file like so:
 locate libtrace.so
 ```
 
-If you don't have the locate command, you can install it like so:
+If you don't have the `locate` command, you can install it like so:
 
 ```
 sudo apt install mlocate
@@ -128,15 +128,13 @@ And then update the local cache with:
 sudo updatedb
 ```
 
-Then you can run locate with any filename across your filesystem.
-
-If you find one like libtrace.so.7, copy it in the the directory that it is looking for other libraries, with the filename that it should expect. As an example:
+Then you can run `locate` with any filename across your filesystem. If you find one like `libtrace.so.7`, copy it in the the directory that it is looking for other libraries, with the filename that it should expect. As an example:
 
 ```
 sudo cp /usr/lib/x86_64-linux-gnu/libtrace.so.7 /lib/x86_64-linux-gnu/libtrace.so.4
 ```
 
-When ldd ./agent  is able to see all the locations of the shared libraries, ./agent should run. Don't forget you need to use -d to see any error messages, if it seems to stop running. You will need sudo permissions to listen.
+When `ldd ./agent` is able to see all the locations of the shared libraries, `./agent` should run. Don't forget you need to use `-d` to see any error messages, if it seems to stop running. You will need sudo permissions to listen.
 
 ```
 sudo ./agent listen -s 127.0.0.1:1533
